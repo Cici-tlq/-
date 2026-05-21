@@ -395,7 +395,6 @@ function renderQuestions(){
             answers[q.id]=curr;
           }
           renderQuestions(); updateProgress();
-          window.scrollTo({top: item.getBoundingClientRect().top + window.scrollY - 140, behavior:'smooth'});
         });
         opts.appendChild(item);
       });

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你是哪一种核认知人格？｜曙暮核光</title>
+  <style>
+    :root{
+      --bg1:#fff7ef;--bg2:#f7f2ff;--bg3:#eef6ff;
+      --ink:#243146;--muted:#657089;--line:#e6e9f0;
+      --pink:#f7a2c4;--peach:#f7c28e;--violet:#9085f7;--blue:#7fb3ff;--mint:#9fd6c4;
+      --card:#ffffffd9;
+      --shadow:0 10px 30px rgba(56,58,89,.12);
+      --radius:24px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;color:var(--ink);background:
+      radial-gradient(circle at top left, #ffdce8 0, transparent 32%),
+      radial-gradient(circle at top right, #dfeaff 0, transparent 30%),
+      linear-gradient(180deg,var(--bg1),var(--bg2) 55%, var(--bg3));}
+    .container{max-width:980px;margin:0 auto;padding:24px}
+    .hero{padding:36px 20px;text-align:center}
+    .logo{width:78px;height:78px;border-radius:28px;margin:0 auto 16px;background:linear-gradient(135deg,var(--pink),var(--peach),var(--violet));display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+    .hero h1{font-size:clamp(32px,5vw,58px);line-height:1.1;margin:8px 0 14px;font-weight:900;letter-spacing:.02em}
+    .hero p{max-width:760px;margin:0 auto;color:var(--muted);line-height:1.85;font-size:16px}
+    .kicker{letter-spacing:.34em;color:#7c7f9b;font-size:12px;text-transform:uppercase}
+    .banner{background:var(--card);backdrop-filter: blur(10px);border:1px solid #ffffff80;border-radius:32px;box-shadow:var(--shadow);padding:20px}
+    .progress-wrap{position:sticky;top:12px;z-index:5;margin:16px 0 22px}
+    .progress-head{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:8px}
+    .progress{height:10px;background:#eef1f6;border-radius:999px;overflow:hidden}
+    .progress>div{height:100%;background:linear-gradient(90deg,var(--pink),var(--peach),var(--blue));width:0;transition:width .3s}
+    .section-title{margin:22px 0 12px;font-size:18px;font-weight:800;color:#43506a}
+    .card{background:var(--card);border:1px solid #ffffff88;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 18px 20px;margin:0 0 16px}
+    .qhead{display:flex;gap:14px;align-items:flex-start}
+    .qnum{width:38px;height:38px;border-radius:99px;background:linear-gradient(135deg,#ffd5e4,#e6edff);display:flex;align-items:center;justify-content:center;font-weight:800;color:#50607d;flex:0 0 auto}
+    .qtitle{font-weight:800;line-height:1.6;font-size:17px;margin-top:4px}
+    .helper{font-size:13px;color:var(--muted);margin-top:4px}
+    .options{display:grid;gap:12px;margin-top:16px}
+    .option{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:18px;padding:13px 14px;cursor:pointer;background:#fff;transition:.22s}
+    .option:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(62,74,100,.08);border-color:#d5dbeb}
+    .option.selected{border-color:#8f98ff;background:#f5f6ff;box-shadow:0 8px 20px rgba(111,120,255,.10)}
+    .letter{font-weight:800;color:#7180a2;min-width:22px}
+    .multi-note{font-size:12px;color:#8b8fa5;margin-top:6px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .chip{display:inline-block;padding:6px 10px;background:#f3f5fb;color:#667089;border-radius:999px;font-size:12px;border:1px solid var(--line)}
+    .text-input,.textarea{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:16px;font-size:15px;color:var(--ink);background:#fff;outline:none}
+    .text-input:focus,.textarea:focus{border-color:#a9aaf8;box-shadow:0 0 0 4px rgba(168,170,248,.16)}
+    .textarea{min-height:110px;resize:vertical;line-height:1.7}
+    .action{text-align:center;padding:12px 0 4px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:999px;padding:16px 28px;font-size:16px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(135deg,#f78eb0,#f4b47f,#7f97ff);box-shadow:0 12px 24px rgba(100,96,180,.22)}
+    .btn[disabled]{opacity:.45;cursor:not-allowed}
+    .ghost{background:#fff;color:#44506b;border:1px solid var(--line);box-shadow:none}
+    .footer-note{max-width:760px;margin:18px auto 30px;color:var(--muted);font-size:14px;line-height:1.8;text-align:center}
+    .hidden{display:none}
+    .result-header{text-align:center;margin:12px 0 18px}
+    .result-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:20px}
+    .result-card{background:var(--card);border-radius:32px;border:1px solid #ffffff88;box-shadow:var(--shadow);padding:24px}
+    .persona-hero{position:relative;overflow:hidden;color:#fff;min-height:390px}
+    .persona-bg{position:absolute;inset:0;background:linear-gradient(135deg,#222,#888)}
+    .orb1,.orb2{position:absolute;border-radius:999px;background:rgba(255,255,255,.20);filter:blur(16px)}
+    .orb1{width:140px;height:140px;left:-18px;top:-16px}.orb2{width:180px;height:180px;right:-34px;bottom:-32px;background:rgba(255,255,255,.13)}
+    .result-content{position:relative;z-index:2}
+    .mini{font-size:12px;letter-spacing:.36em;text-transform:uppercase;color:rgba(255,255,255,.74)}
+    .type-code{font-size:56px;font-weight:900;letter-spacing:.08em;margin-top:10px}
+    .persona-top{display:flex;justify-content:space-between;align-items:flex-start}
+    .symbol-box{width:74px;height:74px;border-radius:24px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
+    .pname{font-size:28px;font-weight:900;margin-top:76px;line-height:1.2}
+    .psub{margin-top:10px;line-height:1.8;color:rgba(255,255,255,.88)}
+    .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .tag{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.18);font-size:12px}
+    .wave{position:absolute;left:0;right:0;bottom:0;width:100%;opacity:.36}
+    .desc{line-height:1.9;color:#4c5873}
+    .axis-block{margin:18px 0}
+    .axis-head{display:flex;justify-content:space-between;font-size:13px;color:#657089;margin-bottom:8px}
+    .axis-bar{height:12px;border-radius:999px;background:#edf1f7;overflow:hidden}
+    .axis-fill{height:100%;background:linear-gradient(90deg,#f6a8c7,#f5d18a,#86a6ff);width:50%}
+    .tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+    .persona-list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+    .persona-mini{background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;display:flex;gap:12px;align-items:center}
+    .persona-mini svg{width:36px;height:36px;flex:0 0 auto}
+    .pm-title{font-weight:800;font-size:14px}.pm-sub{font-size:12px;color:#7b8399;line-height:1.5;margin-top:4px}
+    .small-muted{font-size:13px;color:var(--muted);line-height:1.7}
+    .admin-link{font-size:13px;color:#7883a1;text-decoration:none}
+    @media (max-width: 840px){
+      .result-grid{grid-template-columns:1fr}.persona-list{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width: 560px){
+      .container{padding:16px}.card{padding:16px}.persona-list{grid-template-columns:1fr}
+      .type-code{font-size:44px}.pname{font-size:24px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="quizView">
+      <div class="hero banner">
+        <div class="logo">
+          <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="g1" x1="10" y1="8" x2="55" y2="56" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFE8B5"/><stop offset=".5" stop-color="#FFD7EC"/><stop offset="1" stop-color="#DDE6FF"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="8" fill="url(#g1)"/>
+            <ellipse cx="32" cy="32" rx="22" ry="9" stroke="white" stroke-width="3"/>
+            <ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(60 32 32)" stroke="white" stroke-width="3"/>
+            <ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(-60 32 32)" stroke="white" stroke-width="3"/>
+            <circle cx="15" cy="32" r="3.6" fill="white"/>
+            <circle cx="43.5" cy="18" r="3.6" fill="white"/>
+            <circle cx="44" cy="46" r="3.6" fill="white"/>
+          </svg>
+        </div>
+        <div class="kicker">曙暮核光 · 曙暮之间，核光可见</div>
+        <h1>你是哪一种核认知人格？</h1>
+        <p>这是一份关于“核”的 3-5 分钟小测试。这里的“核”不只指核电，也包括核科学、医学成像、质子治疗、核安全与未来能源。我们想知道：当年轻人听到“核”，想到的是危险、能源、科技，还是未来？</p>
+      </div>
+
+      <div class="progress-wrap banner">
+        <div class="progress-head"><span>完成进度</span><span id="progressText">0/20</span></div>
+        <div class="progress"><div id="progressFill"></div></div>
+      </div>
+
+      <div id="formArea"></div>
+
+      <div class="action">
+        <button id="submitBtn" class="btn" disabled>生成我的核认知人格</button>
+        <div id="submitHint" class="small-muted" style="margin-top:10px">还需要完成全部必答内容才可以生成结果哦。</div>
+      </div>
+      <div class="footer-note">本测试用于“曙暮核光”赴德瑞海外实践支队的行前调研与科学传播设计，不代表严格心理测评或政策立场判断。核能与核技术议题复杂，本测试希望用更轻松的方式呈现青年群体的不同理解方式。</div>
+    </div>
+
+    <div id="resultView" class="hidden">
+      <div class="result-header">
+        <div class="kicker">曙暮核光 · 核认知人格结果</div>
+        <h1 style="margin:10px 0 0;font-size:42px;line-height:1.2">你的结果出来啦</h1>
+      </div>
+      <div class="result-grid">
+        <div id="personaHero" class="result-card persona-hero"></div>
+        <div class="result-card">
+          <div class="helper">你的核认知人格</div>
+          <div id="personaName" style="font-size:34px;font-weight:900;margin-top:2px"></div>
+          <div id="personaDesc" class="desc" style="margin-top:10px"></div>
+          <div id="axisArea"></div>
+          <div class="tools">
+            <button id="copyBtn" class="btn">复制结果</button>
+            <button id="restartBtn" class="btn ghost">重新测试</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-card" style="margin-top:18px">
+        <div style="font-size:20px;font-weight:900">四个字母代表什么？</div>
+        <div class="persona-list" id="legendArea"></div>
+      </div>
+
+      <div class="result-card" style="margin-top:18px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:20px;font-weight:900">六种核认知人格</div>
+            <div class="small-muted">它们不是“对”或“错”，而是你理解核议题时更自然的入口。</div>
+          </div>
+          <a class="admin-link" href="admin.html">查看本地汇总页 →</a>
+        </div>
+        <div class="persona-list" id="personasShowcase"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const axisMeta = {
+  LS:{left:{k:'L',name:'光面',desc:'更容易看到核技术的价值、机会与未来可能'},right:{k:'S',name:'影面',desc:'更容易先看到风险、不确定性与安全边界'}},
+  CD:{left:{k:'C',name:'近感',desc:'认为核技术与日常、医疗、生活有连接'},right:{k:'D',name:'远感',desc:'觉得核技术遥远、抽象，离自己较远'}},
+  TP:{left:{k:'T',name:'技术',desc:'更关注工程、装置、效率、技术突破'},right:{k:'P',name:'公众',desc:'更关注沟通、信任、科普与社会接受'}},
+  NH:{left:{k:'N',name:'国家',desc:'更关注能源安全、双碳、大国工程与技术自主'},right:{k:'H',name:'健康',desc:'更关注医学应用、公众健康与个体收益'}},
+};
+
+function nuclearSVG(kind, size=56){
+  const common = `width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"`;
+  const atom = `<ellipse cx="32" cy="32" rx="20" ry="8.5" stroke="currentColor" stroke-width="2.6"/><ellipse cx="32" cy="32" rx="20" ry="8.5" transform="rotate(60 32 32)" stroke="currentColor" stroke-width="2.6"/><ellipse cx="32" cy="32" rx="20" ry="8.5" transform="rotate(-60 32 32)" stroke="currentColor" stroke-width="2.6"/><circle cx="32" cy="32" r="6" fill="currentColor" opacity=".18"/><circle cx="16" cy="32" r="3" fill="currentColor"/><circle cx="41.4" cy="20" r="3" fill="currentColor"/><circle cx="43" cy="43.5" r="3" fill="currentColor"/>`;
+  const shield = `<path d="M32 8L48 14V28C48 39.046 41.412 48.958 32 53C22.588 48.958 16 39.046 16 28V14L32 8Z" stroke="currentColor" stroke-width="2.5" fill="currentColor" opacity=".12"/>`;
+  const bubble = `<path d="M14 16C14 11.582 17.582 8 22 8H42C46.418 8 50 11.582 50 16V31C50 35.418 46.418 39 42 39H31L22 47V39H22C17.582 39 14 35.418 14 31V16Z" stroke="currentColor" stroke-width="2.4" fill="currentColor" opacity=".12"/>`;
+  const factory = `<path d="M15 48V28L26 33V25L38 31V18L49 25V48H15Z" stroke="currentColor" stroke-width="2.4" fill="currentColor" opacity=".12"/><path d="M24 48V38M31 48V38M38 48V38" stroke="currentColor" stroke-width="2.2"/>`;
+  const siren = `<path d="M20 40C20 31.163 25.373 24 32 24C38.627 24 44 31.163 44 40V48H20V40Z" stroke="currentColor" stroke-width="2.5" fill="currentColor" opacity=".12"/><path d="M32 10V18M18 18L23 22M46 18L41 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>`;
+  const telescope = `<path d="M20 22L44 14L47 21L23 29L20 22Z" stroke="currentColor" stroke-width="2.4" fill="currentColor" opacity=".12"/><path d="M30 28L23 47M37 26L44 47M20 47H47" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`;
+  const cross = `<path d="M32 15V49M15 32H49" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="17" stroke="currentColor" stroke-width="2.4" fill="currentColor" opacity=".1"/>`;
+  switch(kind){
+    case 'guardian': return `<svg ${common}>${shield}${atom}</svg>`;
+    case 'optimist': return `<svg ${common}>${atom}<path d="M32 8L35 20L48 18L39 28L50 34L37 37L40 50L32 41L24 50L27 37L14 34L25 28L16 18L29 20L32 8Z" fill="currentColor" opacity=".15"/></svg>`;
+    case 'observer': return `<svg ${common}>${telescope}<circle cx="48" cy="18" r="4" fill="currentColor" opacity=".25"/></svg>`;
+    case 'communicator': return `<svg ${common}>${bubble}<g transform="translate(0 2)">${atom}</g></svg>`;
+    case 'engineer': return `<svg ${common}>${factory}<g transform="translate(3 -2)">${atom}</g></svg>`;
+    case 'alarm': return `<svg ${common}>${siren}<path d="M32 26V33M32 39H32.02" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+    case 'health': return `<svg ${common}>${cross}<g transform="scale(.74) translate(11 11)">${atom}</g></svg>`;
+    default: return `<svg ${common}>${atom}</svg>`;
+  }
+}
+
+const personas = {
+  guardian:{name:'谨慎守夜人', subtitle:'你不是拒绝核光，而是希望它被放在足够透明、足够安全的灯罩里。', keywords:['安全','监管','核废料','信息公开'], gradient:'linear-gradient(135deg,#4b5d92,#5e7699,#4c8daf)', desc:'你对核技术并不一定反对，但会优先追问边界：谁来监管？出了问题怎么办？废料去哪？公众是否被充分告知？在你看来，技术越强大，越需要清楚的制度、透明的信息和可被信任的安全机制。'},
+  optimist:{name:'技术乐观派', subtitle:'你相信技术不是万能的，但面对未来能源问题，人类仍需要继续点亮新的光。', keywords:['双碳','SMR','聚变','未来能源'], gradient:'linear-gradient(135deg,#ff7fb6,#f8b36d,#7486ff)', desc:'你更容易从技术进步和未来方案的角度理解核能。你相信风险不能被忽视，但也认为工程迭代、监管进步和科学探索可以持续扩大人类的选择空间。'},
+  observer:{name:'距离观察者', subtitle:'核光对你来说还在远处，不是不关心，而是还没有被真正照到。', keywords:['不了解','遥远','说不清','接触较少'], gradient:'linear-gradient(135deg,#737c98,#8f7ad5,#75a3e8)', desc:'你对核能没有非常强烈的支持或反对，更像是在远处观察。核技术对你来说重要但抽象，平时接触的信息可能不足，因此你更需要清晰、具体、贴近日常的解释。'},
+  communicator:{name:'公共沟通派', subtitle:'你关心的不只是核光能不能发亮，而是这束光能不能被普通人看懂。', keywords:['科普','公众信任','风险解释','透明表达'], gradient:'linear-gradient(135deg,#f28aa5,#f3b579,#6fa6f0)', desc:'你很在意科学技术如何被讲述。你可能不满足于一句“安全可控”，而是希望机构把辐射剂量、风险收益、废料处置、监管责任等问题讲清楚，让公众有能力理解并参与讨论。'},
+  engineer:{name:'国家工程派', subtitle:'在你看来，核能不仅是一种能源，也是一项国家工程能力的体现。', keywords:['能源安全','技术自主','大国工程','稳定供能'], gradient:'linear-gradient(135deg,#db7a6c,#f1b06c,#6c7898)', desc:'你更容易从国家发展、能源安全和工程体系角度理解核能。你关注稳定供电、技术自主、产业能力和长期战略，也会把核能放在双碳与能源结构的大框架中判断。'},
+  alarm:{name:'风险敏感派', subtitle:'你听见核光时，首先看见的是阴影；这提醒我们，任何技术选择都不能绕开公众的不安。', keywords:['危险','事故','核武器','心理距离'], gradient:'linear-gradient(135deg,#474d62,#cf6f70,#f2a16f)', desc:'你对“核”有比较强的风险联想，可能首先想到事故、辐射或核武器。你的谨慎并不是没有意义，它提醒技术推广者不能只讲光亮的一面，也要认真回应不安的来源。'},
+};
+
+const questions = [
+  {id:'age', type:'basic', title:'你的年龄是？', helper:'可以填写具体年龄，或年龄段，例如 19 / 20-22 / 23+。', required:true},
+  {id:'identity', type:'single', title:'你的身份更接近：', required:true, options:[
+    {text:'本科生', scores:{C:1}}, {text:'硕士生', scores:{T:1}}, {text:'博士生', scores:{T:1}}, {text:'已工作', scores:{N:1}}, {text:'其他', scores:{}}
+  ]},
+  {id:'major', type:'single', title:'你的专业方向更接近：', required:true, options:[
+    {text:'理工科', scores:{T:1}}, {text:'医学/生命科学', scores:{H:1,C:1}}, {text:'人文社科', scores:{P:1}}, {text:'经管法', scores:{N:1}}, {text:'艺术/设计', scores:{P:1,H:1}}, {text:'其他 / 不想透露', scores:{}}
+  ]},
+  {id:1,type:'single',title:'当你看到“核”这个字，脑子里第一个跳出来的是？',required:true,options:[
+    {text:'核电站',scores:{N:2,T:1,C:1,engineer:1}},
+    {text:'辐射危险',scores:{S:2,P:1,alarm:2}},
+    {text:'核武器',scores:{S:2,D:1,alarm:2}},
+    {text:'清洁能源',scores:{L:2,N:2,optimist:1,engineer:1}},
+    {text:'医学影像 / 放疗',scores:{L:1,C:2,H:2,communicator:1}},
+    {text:'高科技 / 大科学装置',scores:{L:1,T:2,D:1,optimist:1}},
+    {text:'说不清，但感觉离我很远',scores:{D:2,S:1,observer:2}},
+  ]},
+  {id:2,type:'single',title:'如果“核能”是一种气质，你觉得它更像：',required:true,options:[
+    {text:'稳定可靠型：像沉默的电力后盾',scores:{L:1,N:2,T:1,engineer:2}},
+    {text:'高效工程型：能量密度高，很有大工程感',scores:{L:1,T:2,N:1,engineer:1}},
+    {text:'神秘高冷型：听起来很厉害，但不太了解',scores:{D:2,T:1,observer:2}},
+    {text:'风险警报型：会联想到事故、辐射或核武器',scores:{S:2,P:1,alarm:2}},
+    {text:'未来刚需型：未来能源结构里绕不开',scores:{L:2,N:1,optimist:2}},
+    {text:'离我很远型：感觉和日常生活没啥关系',scores:{D:2,observer:2}},
+    {text:'又爱又怕型：既有价值，也确实让人担心',scores:{S:1,L:1,P:1,guardian:2}},
+  ]},
+  {id:3,type:'single',title:'你觉得“核科学”和“核电”是什么关系？',required:true,options:[
+    {text:'基本是一回事',scores:{D:1,N:1,observer:1}},
+    {text:'有关系，但核科学比核电大很多',scores:{L:1,T:1,C:1,communicator:1}},
+    {text:'不太一样，但我说不清',scores:{D:1,P:1,observer:1}},
+    {text:'之前没认真想过这个问题',scores:{D:2,observer:2}},
+  ]},
+  {id:4,type:'single',title:'你对核能的整体态度更接近：',required:true,options:[
+    {text:'支持，它是重要的清洁能源',scores:{L:2,N:2,optimist:2,engineer:1}},
+    {text:'可以发展，但必须非常谨慎',scores:{L:1,S:1,P:1,guardian:2}},
+    {text:'中立，要看安全、监管和信息公开',scores:{S:1,P:2,guardian:1,communicator:1}},
+    {text:'比较担心',scores:{S:2,P:1,alarm:1}},
+    {text:'反对',scores:{S:2,C:1,alarm:2}},
+    {text:'不了解，不判断',scores:{D:2,observer:2}},
+  ]},
+  {id:5,type:'single',title:'如果你家附近 50 公里内要建核电站，你会：',required:true,options:[
+    {text:'可以接受，清洁稳定能源挺好',scores:{L:2,N:1,engineer:1}},
+    {text:'如果信息公开、监管严格，可以接受',scores:{S:1,P:2,guardian:2}},
+    {text:'有点担心，想先了解更多',scores:{S:2,P:1,communicator:1}},
+    {text:'不太接受，心理上会不舒服',scores:{S:2,C:1,alarm:1}},
+    {text:'明确反对',scores:{S:3,alarm:2}},
+  ]},
+  {id:6,type:'single',title:'如果医生建议你做含辐射的医学检查，或者使用质子治疗等技术，你会：',required:true,options:[
+    {text:'可以接受，医学应用很正常',scores:{L:2,C:2,H:2,optimist:1}},
+    {text:'可以接受，但希望医生解释清楚风险和剂量',scores:{P:2,H:2,communicator:2}},
+    {text:'有点紧张，但如果必要可以做',scores:{S:1,C:1,H:1,guardian:1}},
+    {text:'能不用就不用',scores:{S:2,H:1,alarm:1}},
+    {text:'我其实分不清医学辐射和核辐射',scores:{D:2,observer:2}},
+  ]},
+  {id:7,type:'single',title:'你知道德国已经退出核电吗？',required:true,options:[
+    {text:'知道',scores:{T:1}}, {text:'听说过一点',scores:{}}, {text:'不知道',scores:{D:1,observer:1}}
+  ]},
+  {id:8,type:'multi',title:'你觉得德国选择退出核电，可能主要和哪些因素有关？',helper:'可多选',required:true,options:[
+    {text:'公众对核事故和辐射风险的担忧',scores:{S:2,P:1,alarm:1}},
+    {text:'切尔诺贝利、福岛等事故带来的历史记忆',scores:{S:2,P:1,guardian:1}},
+    {text:'环保主义和反核运动传统',scores:{P:2,S:1,communicator:1}},
+    {text:'德国社会更重视公众参与和民意表达',scores:{P:2,communicator:2}},
+    {text:'德国希望用可再生能源替代核电',scores:{L:1,N:1,optimist:1}},
+    {text:'核废料长期处置问题难以解决',scores:{S:2,guardian:2}},
+    {text:'政党政治和能源政策变化影响',scores:{P:1,N:1}},
+    {text:'不太了解，无法判断',scores:{D:2,observer:2}},
+  ]},
+  {id:9,type:'single',title:'如果让你给“德国弃核”贴一个标签，你会选：',required:true,options:[
+    {text:'风险规避：宁愿放弃，也不愿承担长期风险',scores:{S:2,guardian:1}},
+    {text:'环保理想：更相信可再生能源和绿色转型',scores:{L:1,P:1,communicator:1}},
+    {text:'民意选择：公众态度深刻影响技术路线',scores:{P:2,communicator:2}},
+    {text:'历史记忆：过去的核事故阴影仍在影响现在',scores:{S:2,alarm:1}},
+    {text:'能源冒险：在低碳压力下放弃核电有点冒险',scores:{L:1,N:2,engineer:1}},
+    {text:'不好简单评价：背后因素太复杂',scores:{P:1,guardian:1,observer:1}},
+  ]},
+  {id:10,type:'multi',title:'你觉得瑞士没有简单复制德国弃核路径，可能是因为？',helper:'可多选',required:true,options:[
+    {text:'瑞士能源安全和稳定供电需要考虑核电',scores:{N:2,engineer:1}},
+    {text:'瑞士水电较强，但仍需要多元能源结构',scores:{N:1,T:1}},
+    {text:'瑞士更倾向于在安全前提下审慎保留现有核电',scores:{S:1,L:1,guardian:1}},
+    {text:'瑞士直接民主和公投文化使政策变化更重视社会协商',scores:{P:2,communicator:1}},
+    {text:'瑞士国土小，能源独立和外部依赖问题更敏感',scores:{N:2}},
+    {text:'核废料、安全监管等问题仍需长期权衡',scores:{S:2,guardian:1}},
+    {text:'不太了解',scores:{D:2,observer:2}},
+  ]},
+  {id:11,type:'multi',title:'你觉得中国继续发展核能，最有说服力的理由是？',helper:'可多选',required:true,options:[
+    {text:'减少碳排放，服务“双碳”目标',scores:{L:2,N:1,optimist:1}},
+    {text:'保障能源安全，减少对外部能源依赖',scores:{N:3,engineer:2}},
+    {text:'提高能源供应稳定性',scores:{N:2,T:1,engineer:1}},
+    {text:'支撑沿海地区高用电需求',scores:{N:1,T:1}},
+    {text:'推动高端装备和技术自主',scores:{T:2,N:2,engineer:2}},
+    {text:'核能本身体现国家工程能力和科技实力',scores:{T:2,N:2,engineer:2}},
+    {text:'我还没形成判断',scores:{D:2,observer:2}},
+  ]},
+  {id:12,type:'multi',title:'同样面对核能，德国、瑞士、中国选择不同，你觉得背后最关键的差异是？',helper:'可多选',required:true,options:[
+    {text:'能源结构不同',scores:{N:2,T:1}},
+    {text:'公众对风险的感受不同',scores:{S:2,P:1}},
+    {text:'历史记忆和社会文化不同',scores:{P:2,S:1}},
+    {text:'国家发展阶段不同',scores:{N:1}},
+    {text:'技术基础和产业能力不同',scores:{T:2,N:1}},
+    {text:'政策决策机制不同',scores:{P:2}},
+    {text:'地理条件和资源禀赋不同',scores:{N:2}},
+    {text:'对“安全”和“发展”的优先级不同',scores:{S:1,L:1,P:1,N:1}},
+  ]},
+  {id:13,type:'multi',title:'你听说过哪些未来核相关技术？',helper:'可多选',required:true,options:[
+    {text:'小型模块化反应堆 SMR',scores:{T:1,L:1,optimist:1}},
+    {text:'可控核聚变',scores:{T:1,L:1,optimist:2}},
+    {text:'第四代先进堆',scores:{T:1,L:1}},
+    {text:'质子治疗',scores:{H:2,C:1}},
+    {text:'中子成像 / 同步辐射',scores:{T:1,C:1}},
+    {text:'都没怎么听过',scores:{D:2,observer:2}},
+  ]},
+  {id:14,type:'single',title:'如果未来出现更安全、更小型化、更易部署的新型核能技术，你的态度是：',required:true,options:[
+    {text:'支持尝试，未来能源需要新方案',scores:{L:2,T:2,optimist:2}},
+    {text:'愿意了解，但要看监管和安全验证',scores:{S:1,P:1,guardian:1,communicator:1}},
+    {text:'技术听起来不错，但公众接受会很难',scores:{P:2,communicator:2}},
+    {text:'不太信任，核技术再新也有风险',scores:{S:2,alarm:1}},
+    {text:'不了解，不判断',scores:{D:2,observer:2}},
+  ]},
+  {id:15,type:'single',title:'如果有一个核科学展览，你最想看哪个展区？',required:true,options:[
+    {text:'核电站到底怎么发电',scores:{T:1,N:1,engineer:1}},
+    {text:'核事故是怎么发生的',scores:{S:2,guardian:1}},
+    {text:'核废料最后去哪儿',scores:{S:2,P:1,guardian:2}},
+    {text:'辐射剂量到底有多大',scores:{P:2,communicator:2}},
+    {text:'核技术在医学中的应用',scores:{H:2,C:1,communicator:1}},
+    {text:'聚变、SMR 等未来能源',scores:{L:2,T:1,optimist:2}},
+    {text:'中国核能发展史',scores:{N:2,engineer:1}},
+  ]},
+  {id:16,type:'single',title:'你觉得目前关于核能的科普最大问题是：',required:true,options:[
+    {text:'太官方，不够接地气',scores:{P:2,communicator:2}},
+    {text:'太专业，看不懂',scores:{P:2,observer:1}},
+    {text:'只讲好处，不讲风险',scores:{S:2,guardian:1}},
+    {text:'只讲风险，不讲应用',scores:{L:1,H:1,communicator:1}},
+    {text:'短视频碎片化，容易误导',scores:{P:1,S:1,guardian:1}},
+    {text:'接触到的科普太少',scores:{D:2,observer:2}},
+  ]},
+  {id:17,type:'text',title:'如果让你向德国/瑞士青年介绍“中国为什么发展核能”，你会怎么说？',required:true,placeholder:'欢迎用一两句话简单说说你的看法。'},
+  {id:18,type:'text',title:'你最希望核能相关机构向公众解释清楚的一件事是什么？',required:true,placeholder:'比如安全、废料、辐射剂量、医学应用、选址等。'},
+];
+
+const answers = {};
+const formArea = document.getElementById('formArea');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+const submitBtn = document.getElementById('submitBtn');
+const submitHint = document.getElementById('submitHint');
+
+function letter(i){return String.fromCharCode(65+i)}
+
+function renderQuestions(){
+  formArea.innerHTML = '';
+  const basicBlock = document.createElement('div');
+  basicBlock.className='section-title'; basicBlock.textContent='一、基本信息'; formArea.appendChild(basicBlock);
+  questions.forEach((q, idx)=>{
+    if(idx===3){ const t=document.createElement('div'); t.className='section-title'; t.textContent='二、第一反应：你眼里的“核”是什么气质？'; formArea.appendChild(t); }
+    if(q.id===4){ const t=document.createElement('div'); t.className='section-title'; t.textContent='三、如果核能进入生活，你会怎么想？'; formArea.appendChild(t); }
+    if(q.id===7){ const t=document.createElement('div'); t.className='section-title'; t.textContent='四、德国、瑞士、中国：你怎么看？'; formArea.appendChild(t); }
+    if(q.id===13){ const t=document.createElement('div'); t.className='section-title'; t.textContent='五、未来核技术：你会期待吗？'; formArea.appendChild(t); }
+    if(q.id===16){ const t=document.createElement('div'); t.className='section-title'; t.textContent='六、科学传播：你希望怎么了解“核”？'; formArea.appendChild(t); }
+
+    const card = document.createElement('div'); card.className='card';
+    const head = document.createElement('div'); head.className='qhead';
+    const num = document.createElement('div'); num.className='qnum'; num.textContent = idx+1;
+    const body = document.createElement('div'); body.style.flex='1';
+    const title = document.createElement('div'); title.className='qtitle'; title.textContent=q.title;
+    body.appendChild(title);
+    if(q.helper){ const helper=document.createElement('div'); helper.className='helper'; helper.textContent=q.helper; body.appendChild(helper); }
+    head.appendChild(num); head.appendChild(body); card.appendChild(head);
+
+    if(q.type==='basic'){
+      const input = document.createElement('input'); input.className='text-input'; input.placeholder=q.helper||''; input.value=answers[q.id]||''; input.style.marginTop='16px';
+      input.addEventListener('input',e=>{answers[q.id]=e.target.value.trim(); updateProgress();});
+      card.appendChild(input);
+    } else if(q.type==='text'){
+      const ta=document.createElement('textarea'); ta.className='textarea'; ta.placeholder=q.placeholder||''; ta.value=answers[q.id]||''; ta.style.marginTop='16px';
+      ta.addEventListener('input',e=>{answers[q.id]=e.target.value.trim(); updateProgress();});
+      card.appendChild(ta);
+    } else {
+      const opts = document.createElement('div'); opts.className='options';
+      q.options.forEach((opt, i)=>{
+        const item=document.createElement('div'); item.className='option';
+        if(q.type==='single' && answers[q.id]===i) item.classList.add('selected');
+        if(q.type==='multi' && Array.isArray(answers[q.id]) && answers[q.id].includes(i)) item.classList.add('selected');
+        item.innerHTML=`<div class="letter">${letter(i)}.</div><div>${opt.text}</div>`;
+        item.addEventListener('click',()=>{
+          if(q.type==='single') answers[q.id]=i;
+          if(q.type==='multi'){
+            const curr=Array.isArray(answers[q.id])?[...answers[q.id]]:[];
+            const pos=curr.indexOf(i); if(pos>=0) curr.splice(pos,1); else curr.push(i);
+            answers[q.id]=curr;
+          }
+          renderQuestions(); updateProgress();
+          window.scrollTo({top: item.getBoundingClientRect().top + window.scrollY - 140, behavior:'smooth'});
+        });
+        opts.appendChild(item);
+      });
+      card.appendChild(opts);
+      if(q.type==='multi'){
+        const note=document.createElement('div'); note.className='multi-note'; note.textContent='多选题：可以选择一个或多个选项。';
+        card.appendChild(note);
+      }
+    }
+    formArea.appendChild(card);
+  });
+}
+
+function isAnswered(q){
+  const v = answers[q.id];
+  if(q.type==='basic' || q.type==='text') return typeof v==='string' && v.trim().length>0;
+  if(q.type==='single') return typeof v==='number';
+  if(q.type==='multi') return Array.isArray(v) && v.length>0;
+  return false;
+}
+
+function updateProgress(){
+  const total = questions.filter(q=>q.required).length;
+  const done = questions.filter(q=>q.required && isAnswered(q)).length;
+  const pct = Math.round(done/total*100);
+  progressFill.style.width = pct + '%';
+  progressText.textContent = `${done}/${total}`;
+  submitBtn.disabled = done !== total;
+  submitHint.textContent = done === total ? '已完成全部题目，可以生成你的结果啦。' : `还需要完成 ${total-done} 题才可以生成结果哦。`;
+}
+
+function computeResult(){
+  const scores = {L:0,S:0,C:0,D:0,T:0,P:0,N:0,H:0,guardian:0,optimist:0,observer:0,communicator:0,engineer:0,alarm:0};
+  questions.forEach(q=>{
+    if(!['single','multi'].includes(q.type)) return;
+    if(q.type==='single'){
+      const idx = answers[q.id];
+      const opt = q.options[idx];
+      if(opt) Object.entries(opt.scores||{}).forEach(([k,v])=>scores[k]=(scores[k]||0)+v);
+    } else if(q.type==='multi'){
+      (answers[q.id]||[]).forEach(idx=>{
+        const opt = q.options[idx];
+        if(opt) Object.entries(opt.scores||{}).forEach(([k,v])=>scores[k]=(scores[k]||0)+v);
+      });
+    }
+  });
+  const code = [scores.L>=scores.S?'L':'S', scores.C>=scores.D?'C':'D', scores.T>=scores.P?'T':'P', scores.N>=scores.H?'N':'H'].join('');
+  const personaKey = ['guardian','optimist','observer','communicator','engineer','alarm'].sort((a,b)=>scores[b]-scores[a])[0];
+  return {scores, code, personaKey, persona: personas[personaKey]};
+}
+
+function renderLegend(){
+  const legend = [
+    {title:'L / S', text:'Light 光面 / Shadow 影面：你更先看到机会，还是更先看到风险？', icon:'optimist'},
+    {title:'C / D', text:'Close 近感 / Distant 远感：你觉得核技术更贴近日常，还是更遥远抽象？', icon:'observer'},
+    {title:'T / P', text:'Tech 技术 / Public 公众：你更关注工程突破，还是公众沟通？', icon:'communicator'},
+    {title:'N / H', text:'Nation 国家 / Health 健康：你更从能源战略，还是生命健康角度理解它？', icon:'engineer'},
+  ];
+  document.getElementById('legendArea').innerHTML = legend.map(item=>`
+    <div class="persona-mini">
+      <div style="color:#6a7de8">${nuclearSVG(item.icon,36)}</div>
+      <div><div class="pm-title">${item.title}</div><div class="pm-sub">${item.text}</div></div>
+    </div>`).join('');
+}
+
+function renderShowcase(){
+  const area = document.getElementById('personasShowcase');
+  area.innerHTML = Object.entries(personas).map(([key,p])=>`
+    <div class="persona-mini">
+      <div style="color:#6d7ef0">${nuclearSVG(key,40)}</div>
+      <div><div class="pm-title">${p.name}</div><div class="pm-sub">${p.subtitle}</div></div>
+    </div>`).join('');
+}
+
+function renderResult(){
+  const result = computeResult();
+  const {scores, code, personaKey, persona} = result;
+  document.getElementById('quizView').classList.add('hidden');
+  document.getElementById('resultView').classList.remove('hidden');
+
+  const hero = document.getElementById('personaHero');
+  hero.innerHTML = `
+    <div class="persona-bg" style="background:${persona.gradient}"></div>
+    <div class="orb1"></div><div class="orb2"></div>
+    <div class="result-content">
+      <div class="persona-top">
+        <div><div class="mini">NUCLEAR TYPE</div><div class="type-code">${code}</div></div>
+        <div class="symbol-box">${nuclearSVG(personaKey,46)}</div>
+      </div>
+      <div class="pname">${persona.name}</div>
+      <div class="psub">${persona.subtitle}</div>
+      <div class="tags">${persona.keywords.map(k=>`<span class="tag">${k}</span>`).join('')}</div>
+      <svg class="wave" viewBox="0 0 800 200" preserveAspectRatio="none"><path d="M0,120 C140,12 240,170 380,84 C520,-12 620,160 800,52 L800,200 L0,200 Z" fill="white"/></svg>
+    </div>`;
+  document.getElementById('personaName').textContent = `${persona.name} · ${code}`;
+  document.getElementById('personaDesc').textContent = persona.desc;
+  const axisArea = document.getElementById('axisArea');
+  axisArea.innerHTML = '';
+  const axes = [
+    ['LS', scores.L, scores.S, '你更先看到机会，还是更先看到风险？'],
+    ['CD', scores.C, scores.D, '你觉得核技术更贴近日常，还是更遥远抽象？'],
+    ['TP', scores.T, scores.P, '你更关注技术突破，还是公众沟通？'],
+    ['NH', scores.N, scores.H, '你更从国家能源，还是生命健康角度理解它？'],
+  ];
+  axes.forEach(([key, leftVal, rightVal, label])=>{
+    const meta = axisMeta[key];
+    const total = Math.max(leftVal + rightVal, 1);
+    const pct = Math.round(leftVal / total * 100);
+    const wrap = document.createElement('div'); wrap.className='axis-block';
+    wrap.innerHTML = `
+      <div class="axis-head"><span>${meta.left.k} ${meta.left.name}</span><span>${meta.right.name} ${meta.right.k}</span></div>
+      <div class="axis-bar"><div class="axis-fill" style="width:${pct}%"></div></div>
+      <div class="small-muted" style="margin-top:8px">${label}</div>`;
+    axisArea.appendChild(wrap);
+  });
+  renderLegend(); renderShowcase();
+
+  const record = {
+    timestamp: new Date().toISOString(),
+    age: answers.age || '',
+    identity: typeof answers.identity==='number' ? questions.find(q=>q.id==='identity').options[answers.identity].text : '',
+    major: typeof answers.major==='number' ? questions.find(q=>q.id==='major').options[answers.major].text : '',
+    typeCode: code,
+    personaKey, personaName: persona.name,
+    rawAnswers: structuredClone(answers)
+  };
+  const all = JSON.parse(localStorage.getItem('nuclearQuizResponses') || '[]');
+  all.push(record);
+  localStorage.setItem('nuclearQuizResponses', JSON.stringify(all));
+  localStorage.setItem('nuclearQuizLatestResult', JSON.stringify({record,result}));
+}
+
+function copyResult(){
+  const latest = JSON.parse(localStorage.getItem('nuclearQuizLatestResult') || '{}');
+  if(!latest.result) return;
+  const text = `我的核认知人格：${latest.result.code}｜${latest.result.persona.name}\n${latest.result.persona.subtitle}\n关键词：${latest.result.persona.keywords.join('、')}`;
+  navigator.clipboard.writeText(text).then(()=>alert('结果已复制～')).catch(()=>alert(text));
+}
+
+function resetQuiz(){
+  Object.keys(answers).forEach(k=>delete answers[k]);
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('quizView').classList.remove('hidden');
+  renderQuestions(); updateProgress(); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('submitBtn').addEventListener('click', renderResult);
+document.getElementById('copyBtn').addEventListener('click', copyResult);
+document.getElementById('restartBtn').addEventListener('click', resetQuiz);
+
+renderQuestions(); updateProgress();
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>曙暮核光 · 问卷数据统计后台</title>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#fff7ef,#f5f2ff);color:#243146}
+.wrap{max-width:1200px;margin:0 auto;padding:22px}
+.card{background:#ffffffdd;border:1px solid #fff;border-radius:24px;box-shadow:0 10px 28px rgba(56,58,89,.12);padding:18px;margin:0 0 16px}
+h1{margin:0 0 8px;font-size:32px}.muted{color:#66708a;line-height:1.8}.tiny{font-size:12px;color:#7b8498}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.metric{background:#fff;border:1px solid #e9edf5;border-radius:20px;padding:16px}.metric b{font-size:28px;display:block;margin-top:4px}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:10px;margin-top:12px;align-items:center}
+input[type=file]{border:1px dashed #d7ddec;border-radius:16px;padding:14px;background:#fff}
+button{border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(135deg,#f78eb0,#f4b47f,#7f97ff)}button.ghost{background:#fff;color:#44506b;border:1px solid #dfe4ef}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{padding:10px 14px;border-radius:999px;background:#fff;border:1px solid #e4e8f0;cursor:pointer;font-weight:700;color:#536078}.tab.on{background:#f3f4ff;border-color:#9aa2ff;color:#4452bd}
+.sec{display:none}.sec.on{display:block}
+.bar-row{display:grid;grid-template-columns:220px 1fr 50px;gap:12px;align-items:center;margin:10px 0}.bar{height:14px;border-radius:999px;background:#edf1f7;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f7a2c4,#f5cb8d,#8cadff)}
+.q{background:#fff;border:1px solid #e6e9f1;border-radius:18px;padding:14px;margin:12px 0}.q-title{font-weight:900;line-height:1.6}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid #edf0f5;padding:9px 8px;text-align:left;vertical-align:top}th{background:#fbfcfe;color:#64708c;position:sticky;top:0}
+.table{overflow:auto;max-height:72vh;border:1px solid #e6e9f1;border-radius:18px;background:#fff}
+.cloud{min-height:280px;border:1px solid #e6e9f1;border-radius:24px;background:linear-gradient(135deg,#fff,#f7f5ff);padding:20px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}.word{background:#fff;border:1px solid #eef0f6;border-radius:999px;padding:4px 8px;box-shadow:0 6px 16px rgba(73,78,120,.06)}
+.open{background:#fff;border:1px solid #e6e9f1;border-radius:18px;padding:12px;margin:10px 0;line-height:1.8}.badge{display:inline-block;border-radius:999px;background:#f2f4ff;color:#5360c7;padding:4px 10px;font-size:12px;margin:2px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.grid2,.row{grid-template-columns:1fr}.bar-row{grid-template-columns:140px 1fr 40px}}@media(max-width:560px){.grid{grid-template-columns:1fr}.wrap{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<h1>曙暮核光 · 问卷数据统计后台</h1>
+<div class="muted">Netlify 负责收集所有提交。你在 Netlify 后台下载 CSV 后，把 CSV 上传到这里，就能自动生成整体统计、逐题统计、人格/代码分布、开放题词云，并导出 Excel/CSV。</div>
+<div class="row">
+<input id="csvFile" type="file" accept=".csv,text/csv" />
+<button onclick="loadCSV()">分析 CSV</button>
+<button class="ghost" onclick="loadLocal()">读取本地测试数据</button>
+</div>
+<div class="tiny" style="margin-top:10px">Netlify 下载位置：项目后台 → Forms → nuclear-quiz → Export CSV。这个后台页面不上传你的 CSV，只在浏览器本地分析。</div>
+</div>
+<div id="metrics" class="grid"></div>
+<div class="card" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+<div><b>数据分析</b><div id="status" class="muted">等待上传 CSV</div></div>
+<div><button onclick="exportCSV()">导出整理后 CSV</button> <button class="ghost" onclick="exportXls()">导出 Excel(.xls)</button></div>
+<div class="tabs" style="width:100%"><span class="tab on" onclick="tab('overview',this)">总览</span><span class="tab" onclick="tab('questions',this)">逐题统计</span><span class="tab" onclick="tab('clouds',this)">开放题词云</span><span class="tab" onclick="tab('records',this)">原始数据</span></div>
+</div>
+<div id="overview" class="sec on"><div class="grid2"><div class="card"><h3>人格分布</h3><div id="personaBars"></div></div><div class="card"><h3>四字母代码分布</h3><div id="codeBars"></div></div><div class="card"><h3>身份分布</h3><div id="identityBars"></div></div><div class="card"><h3>专业分布</h3><div id="majorBars"></div></div></div></div>
+<div id="questions" class="sec"><div class="card"><h3>每道选择题统计</h3><div id="questionStats"></div></div></div>
+<div id="clouds" class="sec"><div class="grid2"><div class="card"><h3>开放题 17 词云</h3><div id="cloud17" class="cloud"></div></div><div class="card"><h3>开放题 18 词云</h3><div id="cloud18" class="cloud"></div></div></div><div class="card"><h3>开放题原文</h3><div id="openList"></div></div></div>
+<div id="records" class="sec"><div class="card"><h3>原始数据</h3><div class="table"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div></div></div>
+</div>
+<script>
+const Q=[
+['age','年龄','basic'],['identity','身份','single',['本科生','硕士生','博士生','已工作','其他']],['major','专业方向','single',['理工科','医学/生命科学','人文社科','经管法','艺术/设计','其他 / 不想透露']],
+[1,'看到“核”的第一反应','single',['核电站','辐射危险','核武器','清洁能源','医学影像 / 放疗','高科技 / 大科学装置','说不清，但感觉离我很远']],
+[2,'“核能”的气质','single',['稳定可靠型','高效工程型','神秘高冷型','风险警报型','未来刚需型','离我很远型','又爱又怕型']],
+[3,'核科学和核电的关系','single',['基本是一回事','有关系，但核科学比核电大很多','不太一样，但我说不清','之前没认真想过']],
+[4,'对核能的整体态度','single',['支持','可以发展但谨慎','中立，看安全监管公开','比较担心','反对','不了解，不判断']],
+[5,'家附近 50 公里内建核电站','single',['可以接受','信息公开监管严格可接受','有点担心想了解更多','不太接受','明确反对']],
+[6,'医学辐射检查/质子治疗','single',['可以接受','希望解释风险剂量','有点紧张但必要可做','能不用就不用','分不清医学辐射和核辐射']],
+[7,'是否知道德国退出核电','single',['知道','听说过一点','不知道']],
+[8,'德国退出核电原因判断','multi',['公众风险担忧','核事故历史记忆','环保主义和反核运动','公众参与和民意表达','可再生能源替代','核废料长期处置','政党政治和能源政策','不太了解']],
+[9,'给德国弃核贴标签','single',['风险规避','环保理想','民意选择','历史记忆','能源冒险','不好简单评价']],
+[10,'瑞士没有简单复制德国弃核路径的原因','multi',['能源安全和稳定供电','水电强但需多元能源','安全前提下审慎保留现有核电','直接民主和公投文化','国土小与外部依赖敏感','核废料与监管长期权衡','不太了解']],
+[11,'中国发展核能的理由','multi',['减少碳排放，服务双碳','保障能源安全','提高供应稳定性','支撑沿海用电需求','推动高端装备和技术自主','体现国家工程能力和科技实力','还没形成判断']],
+[12,'德瑞中选择不同的关键差异','multi',['能源结构不同','公众风险感受不同','历史记忆和社会文化不同','国家发展阶段不同','技术基础和产业能力不同','政策决策机制不同','地理条件和资源禀赋不同','安全和发展的优先级不同']],
+[13,'听说过哪些未来核相关技术','multi',['SMR','可控核聚变','第四代先进堆','质子治疗','中子成像 / 同步辐射','都没怎么听过']],
+[14,'对新型核能技术的态度','single',['支持尝试','愿意了解但看监管安全','技术不错但公众接受难','不太信任','不了解，不判断']],
+[15,'核科学展览最想看什么','single',['核电站怎么发电','核事故怎么发生','核废料去哪','辐射剂量多大','核技术医学应用','聚变/SMR等未来能源','中国核能发展史']],
+[16,'核能科普最大问题','single',['太官方不接地气','太专业看不懂','只讲好处不讲风险','只讲风险不讲应用','短视频碎片化易误导','接触科普太少']],
+[17,'向德国/瑞士青年介绍中国为什么发展核能','text'],[18,'希望核能机构解释清楚什么','text']];
+let DATA=[];
+function parseCSV(text){const rows=[];let row=[],cur='',q=false;for(let i=0;i<text.length;i++){let c=text[i],n=text[i+1];if(c=='"'){if(q&&n=='"'){cur+='"';i++}else q=!q}else if(c==','&&!q){row.push(cur);cur=''}else if((c=='\n'||c=='\r')&&!q){if(c=='\r'&&n=='\n')i++;row.push(cur);if(row.some(x=>x!==''))rows.push(row);row=[];cur=''}else cur+=c}row.push(cur);if(row.some(x=>x!==''))rows.push(row);return rows}
+function csvToObjects(text){const rows=parseCSV(text);if(!rows.length)return[];const head=rows[0].map(x=>x.trim());return rows.slice(1).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]||''])))}
+function loadCSV(){const f=csvFile.files[0];if(!f){alert('先选择从 Netlify 导出的 CSV');return}const rd=new FileReader();rd.onload=()=>{const obj=csvToObjects(rd.result);DATA=obj.map(fromNetlifyRow).filter(Boolean);render('Netlify CSV：'+f.name)};rd.readAsText(f,'utf-8')}
+function fromNetlifyRow(r){let payload=r.payload||r.Payload||r['payload ']||'';try{const p=JSON.parse(payload);return norm(p.record||p)}catch(e){return norm({timestamp:r.timestamp||r.created_at||r['Created At']||'',age:r.age,identity:r.identity,major:r.major,typeCode:r.typeCode,personaName:r.personaName,rawAnswers:{},readableAnswers:{17:{text:r.q17||''},18:{text:r.q18||''}}})}}
+function loadLocal(){DATA=JSON.parse(localStorage.getItem('nuclearQuizResponses')||'[]').map(norm);render('当前浏览器本地测试数据')}
+function esc(x){return String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function vt(r,id){let ra=r.readableAnswers||{},it=ra[id]||ra[String(id)];if(it&&it.text)return it.text;let raw=r.rawAnswers?r.rawAnswers[id]:undefined,q=Q.find(x=>String(x[0])==String(id));if(!q)return raw||'';if(q[2]=='single')return q[3]?.[raw]||'';if(q[2]=='multi')return Array.isArray(raw)?raw.map(i=>q[3][i]).filter(Boolean).join('；'):'';return raw||''}
+function norm(x){if(x&&x.record)x=x.record;return{timestamp:x.timestamp||x.serverTime||'',age:x.age||vt(x,'age'),identity:x.identity||vt(x,'identity'),major:x.major||vt(x,'major'),typeCode:x.typeCode||'',personaName:x.personaName||'',rawAnswers:x.rawAnswers||{},readableAnswers:x.readableAnswers||{}}}
+function count(arr,fn){let m={};arr.forEach(x=>{let k=fn(x)||'未填写';m[k]=(m[k]||0)+1});return m}
+function bars(el,m){let e=Object.entries(m).sort((a,b)=>b[1]-a[1]),max=e[0]?.[1]||1;el.innerHTML=e.length?e.map(([k,v])=>`<div class="bar-row"><div>${esc(k)}</div><div class="bar"><i style="width:${v/max*100}%"></i></div><span>${v}</span></div>`).join(''):'<div class="muted">暂无数据</div>'}
+function top(m){return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—'}
+function render(src){DATA=DATA.map(norm);metrics.innerHTML=[['总提交数',DATA.length],['最多人格',top(count(DATA,x=>x.personaName))],['最多代码',top(count(DATA,x=>x.typeCode))],['开放题填写数',DATA.filter(x=>vt(x,17)).length+'/'+DATA.filter(x=>vt(x,18)).length]].map(x=>`<div class="metric">${x[0]}<b>${esc(x[1])}</b></div>`).join('');bars(personaBars,count(DATA,x=>x.personaName));bars(codeBars,count(DATA,x=>x.typeCode));bars(identityBars,count(DATA,x=>x.identity));bars(majorBars,count(DATA,x=>x.major));renderQ();renderClouds();renderTable();status.textContent='已读取 '+DATA.length+' 条记录｜来源：'+src}
+function renderQ(){questionStats.innerHTML=Q.filter(q=>q[2]=='single'||q[2]=='multi').map(q=>{let m={};q[3].forEach(o=>m[o]=0);DATA.forEach(r=>{let raw=r.rawAnswers?r.rawAnswers[q[0]]:undefined;if(q[2]=='single'){let lab=q[3][raw]||vt(r,q[0]);if(lab)m[lab]=(m[lab]||0)+1}else if(Array.isArray(raw)){raw.forEach(i=>{let lab=q[3][i];if(lab)m[lab]=(m[lab]||0)+1})}else{vt(r,q[0]).split('；').filter(Boolean).forEach(l=>m[l]=(m[l]||0)+1)}});let id='b'+q[0];setTimeout(()=>bars(document.getElementById(id),m),0);return `<div class="q"><div class="q-title">${q[0]}. ${esc(q[1])} <span class="badge">${q[2]=='multi'?'多选':'单选'}</span></div><div id="${id}"></div></div>`}).join('')}
+const KEYS=['中国','德国','瑞士','核能','核电','核科学','核技术','核废料','废料','安全','风险','监管','信息公开','透明','辐射','剂量','事故','双碳','碳中和','能源安全','清洁能源','稳定供电','技术自主','国家工程','公众','信任','科普','沟通','医学','医学成像','质子治疗','聚变','SMR','先进堆','中子','同步辐射','环境','生态','政策','文化','历史记忆','民意','可再生能源','能源结构','未来'];
+function words(txt){let m={},s=String(txt||'');KEYS.forEach(k=>{let n=(s.match(new RegExp(k,'g'))||[]).length;if(n)m[k]=(m[k]||0)+n});(s.match(/[\u4e00-\u9fa5]{2,4}/g)||[]).forEach(w=>{if(!['我们','他们','这个','那个','因为','所以','可以','应该','觉得','可能','问题','解释','了解','清楚'].includes(w))m[w]=(m[w]||0)+1});return m}
+function cloud(el,texts){let m={};texts.forEach(t=>Object.entries(words(t)).forEach(([k,v])=>m[k]=(m[k]||0)+v));let e=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,55),max=e[0]?.[1]||1;if(!e.length){el.innerHTML='<div class="muted">暂无足够文本</div>';return}el.innerHTML=e.map(([w,c],i)=>`<span class="word" style="font-size:${14+c/max*28}px;color:hsl(${225+i%5*18},55%,48%)">${esc(w)}</span>`).join('')}
+function renderClouds(){cloud(cloud17,DATA.map(x=>vt(x,17)).filter(Boolean));cloud(cloud18,DATA.map(x=>vt(x,18)).filter(Boolean));openList.innerHTML=DATA.map((x,i)=>`<div class="open"><b>#${i+1} ${esc(x.typeCode)}</b><br><span class="badge">Q17</span>${esc(vt(x,17)||'未填写')}<br><span class="badge">Q18</span>${esc(vt(x,18)||'未填写')}</div>`).join('')||'<div class="muted">暂无开放题回答</div>'}
+function heads(){return ['时间','年龄','身份','专业','人格代码','人格类型',...Q.filter(q=>!['age','identity','major'].includes(String(q[0]))).map(q=>q[0]+'. '+q[1])]}
+function row(r){return [r.timestamp,r.age,r.identity,r.major,r.typeCode,r.personaName,...Q.filter(q=>!['age','identity','major'].includes(String(q[0]))).map(q=>vt(r,q[0]))]}
+function renderTable(){thead.innerHTML='<tr>'+heads().map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>';tbody.innerHTML=DATA.map(r=>'<tr>'+row(r).map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${heads().length}">暂无记录</td></tr>`}
+function expRows(){return [heads(),...DATA.map(row)]}function csv(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}function down(b,n){let u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;a.click();URL.revokeObjectURL(u)}
+function exportCSV(){down(new Blob([expRows().map(r=>r.map(csv).join(',')).join('\n')],{type:'text/csv;charset=utf-8;'}),'nuclear_quiz_results_analyzed.csv')}
+function exportXls(){let h='<html><meta charset="UTF-8"><table border="1">'+expRows().map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join('')+'</table></html>';down(new Blob([h],{type:'application/vnd.ms-excel;charset=utf-8;'}),'nuclear_quiz_results_analyzed.xls')}
+function tab(id,e){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));e.classList.add('on');document.querySelectorAll('.sec').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on')}
+loadLocal();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+曙暮核光 · 问卷线上数据收集与统计后台配置说明
+
+这版新增：
+1. 所有人填写的结果可以提交到 Google Sheet。
+2. admin.html 可查看整体统计、逐题统计、人格/代码分布、开放题词云。
+3. 可导出 CSV 和 Excel(.xls)。
+
+配置步骤：
+1. 打开 Google Drive，新建一个 Google Sheet。
+2. 在表格里点击：扩展程序 → Apps Script。
+3. 删除默认代码，把 apps-script.gs 的全部内容复制进去。
+4. 修改：
+   const ADMIN_TOKEN = '请把这里改成你自己的后台读取密钥';
+   改成只有你知道的一串字符。
+5. 保存，运行 setup() 一次并授权。
+6. 点击：部署 → 新建部署 → 类型选择 Web app。
+7. 设置：
+   Execute as：Me
+   Who has access：Anyone
+8. 部署后复制 Web App URL。
+9. 回到 GitHub，编辑 index.html，找到：
+   GOOGLE_SCRIPT_URL: "",
+   把双引号里填成 Web App URL，然后 Commit changes。
+10. 访问后台：
+   https://cici-tlq.github.io/nuclear-personality-quiz/admin.html
+   填入 Web App URL 和 ADMIN_TOKEN，点击读取线上数据。
+
+注意：
+- 不要收集姓名、手机号、邮箱、学号等个人敏感信息。
+- ADMIN_TOKEN 不要发给别人。
+- apps-script.gs 是模板，改好密钥后不建议再上传到公开 GitHub。

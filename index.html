@@ -167,6 +167,12 @@
   </div>
 
 <script>
+const CONFIG = {
+  // 把 Google Apps Script Web App URL 填在这里，例如：https://script.google.com/macros/s/xxx/exec
+  GOOGLE_SCRIPT_URL: "",
+  SUBMIT_TOKEN: "shumuguang_submit_2026"
+};
+
 const axisMeta = {
   LS:{left:{k:'L',name:'光面',desc:'更容易看到核技术的价值、机会与未来可能'},right:{k:'S',name:'影面',desc:'更容易先看到风险、不确定性与安全边界'}},
   CD:{left:{k:'C',name:'近感',desc:'认为核技术与日常、医疗、生活有连接'},right:{k:'D',name:'远感',desc:'觉得核技术遥远、抽象，离自己较远'}},
@@ -446,6 +452,43 @@ function computeResult(){
   return {scores, code, personaKey, persona: personas[personaKey]};
 }
 
+
+async function submitOnlineRecord(record, result){
+  if(!CONFIG.GOOGLE_SCRIPT_URL){
+    console.warn("未配置线上后台，目前只保存到本地。");
+    return;
+  }
+  const payload = JSON.stringify({record, result, pageUrl: location.href, userAgent: navigator.userAgent});
+  try{
+    const body = new URLSearchParams();
+    body.append("action", "submit");
+    body.append("token", CONFIG.SUBMIT_TOKEN || "");
+    body.append("payload", payload);
+    await fetch(CONFIG.GOOGLE_SCRIPT_URL, {method:"POST", mode:"no-cors", body});
+  }catch(err){
+    console.warn("线上提交失败，但本地已保存：", err);
+  }
+}
+
+function answerToText(q, value){
+  if(q.type === "single"){
+    return q.options && q.options[value] ? q.options[value].text : "";
+  }
+  if(q.type === "multi"){
+    return Array.isArray(value) ? value.map(i => q.options && q.options[i] ? q.options[i].text : "").filter(Boolean).join("；") : "";
+  }
+  return value || "";
+}
+
+function buildReadableAnswers(){
+  const obj = {};
+  questions.forEach(q => {
+    obj[q.id] = { title:q.title, type:q.type, value:answers[q.id], text:answerToText(q, answers[q.id]) };
+  });
+  return obj;
+}
+
+
 function renderLegend(){
   const legend = [
     {title:'L / S', text:'Light 光面 / Shadow 影面：你更先看到机会，还是更先看到风险？', icon:'optimist'},
@@ -519,12 +562,14 @@ function renderResult(){
     major: typeof answers.major==='number' ? questions.find(q=>q.id==='major').options[answers.major].text : '',
     typeCode: code,
     personaKey, personaName: persona.name,
-    rawAnswers: structuredClone(answers)
+    rawAnswers: structuredClone(answers),
+    readableAnswers: buildReadableAnswers()
   };
   const all = JSON.parse(localStorage.getItem('nuclearQuizResponses') || '[]');
   all.push(record);
   localStorage.setItem('nuclearQuizResponses', JSON.stringify(all));
   localStorage.setItem('nuclearQuizLatestResult', JSON.stringify({record,result}));
+  submitOnlineRecord(record, result);
 }
 
 function copyResult(){
